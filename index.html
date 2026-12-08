@@ -137,7 +137,7 @@
             <div class="field full"><label for="scrimNext">O que precisamos trabalhar no próximo treino?</label><textarea id="scrimNext" placeholder="Defina os principais focos de correção..."></textarea></div>
           </div>
           <div id="scrimFormError" class="notice hidden"></div>
-          <div class="actions" style="justify-content:end;margin-top:14px"><button type="button" id="cancelScrim" class="btn">Cancelar</button><button id="saveScrimBtn" class="btn primary" type="submit">Salvar análise</button></div>
+          <div id="scrimDraftStatus" class="muted" style="font-size:12px;margin-top:10px">Rascunho salvo automaticamente neste dispositivo.</div><div class="actions" style="justify-content:space-between;margin-top:14px"><button type="button" id="discardScrimDraft" class="btn">Descartar rascunho</button><div class="actions"><button type="button" id="cancelScrim" class="btn">Fechar por enquanto</button><button id="saveScrimBtn" class="btn primary" type="submit">Salvar análise</button></div></div>
         </form>
       </div>
       <div id="scrimList"><div class="panel muted">Carregando histórico...</div></div>
@@ -372,16 +372,24 @@
   $("cancelAgenda").onclick=()=> $("agendaForm").classList.add("hidden");
   $("agendaFormElement").onsubmit=async e=>{e.preventDefault();if(!isCoach)return notice("Somente a Coach pode agendar atividades.");const btn=$("saveAgenda");btn.disabled=true;$("agendaFormError").classList.add("hidden");try{const start=$("agendaStart").value,duration=Number($("agendaDuration").value),startMinutes=Number(start.slice(0,2))*60+Number(start.slice(3,5));if(!start||startMinutes<1080||startMinutes+duration>1260)throw new Error("A atividade precisa acontecer inteiramente entre 18:00 e 21:00.");await addDoc(collection(db,"scrims"),{recordType:"schedule",activityType:$("agendaType").value,date:$("agendaDate").value,startTime:start,duration,opponent:$("agendaOpponent").value.trim(),map:$("agendaMap").value,status:$("agendaStatus").value,notes:$("agendaNotes").value.trim(),createdBy:currentUser.uid,createdAt:serverTimestamp()});notice("Atividade agendada!");$("agendaForm").classList.add("hidden");$("agendaFormElement").reset();await loadScrims(false)}catch(err){console.error("Erro ao salvar atividade na agenda:",err);$("agendaFormError").textContent=err&&err.code==="permission-denied"?"O Firebase recusou a gravação (permission-denied). A regra da coleção scrims não autorizou este cadastro.":"Não foi possível salvar ("+(err&&err.code||"sem-código")+"): "+(err&&err.message||"erro desconhecido");$("agendaFormError").classList.remove("hidden")}finally{btn.disabled=false}};
   maps.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m;$("agendaMap").append(o)});
+  const scrimDraftKey=()=> "akari_gc_scrim_draft_"+(currentUser?.uid||"unknown");
+  function readScrimDraft(){try{return JSON.parse(localStorage.getItem(scrimDraftKey())||"null")}catch(e){return null}}
+  function saveScrimDraft(){if(!currentUser||$("scrimForm").classList.contains("hidden"))return;try{const ids=["scrimDate","scrimMap","scrimOpponent","scrimComp","scrimYoutube","scrimFirstSide","scrimNotes","scrimNext"],values={};ids.forEach(id=>values[id]=$(id)?.value??"");const data={values,issues:[...$("scrimIssues").querySelectorAll("input:checked")].map(x=>x.value),lineup:[...document.querySelectorAll(".lineupMember:checked")].map(x=>x.value),rounds:getRoundData()};localStorage.setItem(scrimDraftKey(),JSON.stringify(data));if($("scrimDraftStatus"))$("scrimDraftStatus").textContent="Rascunho salvo automaticamente neste dispositivo."}catch(e){console.warn("Falha ao salvar rascunho",e)}}
+  function restoreScrimDraft(){const data=readScrimDraft();if(!data)return false;Object.entries(data.values||{}).forEach(([id,value])=>{if($(id))$(id).value=value});const issues=new Set(data.issues||[]);$("scrimIssues").querySelectorAll("input").forEach(x=>x.checked=issues.has(x.value));const lineup=new Set(data.lineup||[]);document.querySelectorAll(".lineupMember").forEach(x=>x.checked=lineup.has(x.value));document.querySelectorAll("[data-round-side]").forEach((el,i)=>el.textContent=roundSide(i,$("scrimFirstSide").value));(data.rounds||[]).forEach((r,i)=>{const card=$("scrimRounds").children[i];if(!card)return;card.querySelector(".round-type").value=r.type||"";card.querySelector(".round-result").value=r.result||"";card.querySelector(".round-note").value=r.comment||"";card.querySelector(".round-important-check").checked=!!r.important});$("lineupCount").textContent=document.querySelectorAll(".lineupMember:checked").length+" de 5 selecionadas";if($("scrimDraftStatus"))$("scrimDraftStatus").textContent="Rascunho recuperado automaticamente.";return true}
+  $("scrimFormElement").addEventListener("input",saveScrimDraft);
+  $("scrimFormElement").addEventListener("change",saveScrimDraft);
   $("newScrimBtn").addEventListener("click",async()=>{
+    const hasDraft=!!readScrimDraft();
     $("scrimFormElement").reset();$("scrimFormError").classList.add("hidden");renderRoundInputs();
     document.querySelectorAll(".lineupMember").forEach(c=>c.checked=false);
     $("lineupCount").textContent="0 de 5 selecionadas";
-    $("scrimDate").value=new Date().toISOString().slice(0,10);
+    if(!hasDraft)$("scrimDate").value=new Date().toISOString().slice(0,10);
     $("scrimForm").classList.remove("hidden");
-    try{await loadScrimMembers()}catch(e){console.error(e);notice("Não foi possível carregar a escalação.")};
+    try{await loadScrimMembers();if(hasDraft)restoreScrimDraft();else saveScrimDraft()}catch(e){console.error(e);notice("Não foi possível carregar a escalação.")};
     $("scrimForm").scrollIntoView({behavior:"smooth",block:"start"});
   });
   $("cancelScrim").addEventListener("click",()=>$("scrimForm").classList.add("hidden"));
+  $("discardScrimDraft").addEventListener("click",()=>{if(!confirm("Descartar todo o rascunho desta scrim?"))return;localStorage.removeItem(scrimDraftKey());$("scrimFormElement").reset();renderRoundInputs();$("scrimIssues").querySelectorAll("input").forEach(x=>x.checked=false);document.querySelectorAll(".lineupMember").forEach(x=>x.checked=false);$("lineupCount").textContent="0 de 5 selecionadas";$("scrimDraftStatus").textContent="Rascunho descartado.";});
   $("scrimFormElement").addEventListener("submit",async e=>{
     e.preventDefault();
     if(!isCoach)return notice("Somente a Coach pode cadastrar scrims.");
@@ -400,7 +408,7 @@
         roundTypeSummary:summary.byType,issues,notes:$("scrimNotes").value.trim(),nextFocus:$("scrimNext").value.trim(),
         createdBy:currentUser.uid,createdAt:serverTimestamp()
       });
-      notice("Scrim registrada!");$("scrimForm").classList.add("hidden");await loadScrims();
+      localStorage.removeItem(scrimDraftKey());notice("Scrim registrada!");$("scrimForm").classList.add("hidden");await loadScrims();
     }catch(err){console.error("Erro ao salvar scrim:",err);$("scrimFormError").textContent="Não foi possível salvar. Verifique as regras do Firestore."; $("scrimFormError").classList.remove("hidden")}
     finally{btn.disabled=false}
   });
