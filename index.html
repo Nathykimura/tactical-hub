@@ -400,8 +400,9 @@
   $("scrimFormElement").addEventListener("submit",async e=>{
     e.preventDefault();
     if(!isCoach)return notice("Somente a Coach pode cadastrar scrims.");
-    const btn=$("saveScrimBtn");btn.disabled=true;$("scrimFormError").classList.add("hidden");
+    const btn=$("saveScrimBtn");$("scrimFormError").classList.add("hidden");
     if($("scrimRecordMode").value==="video"){
+      btn.disabled=true;
       try{
         const link=$("scrimYoutube").value.trim();
         if(!link)throw new Error("Cole o link do YouTube da scrim.");
@@ -414,11 +415,11 @@
       return;
     }
     const lineup=[...document.querySelectorAll(".lineupMember:checked")].map(c=>scrimMembers.find(m=>m.uid===c.value)).filter(Boolean);
-    if(lineup.length!==5){$("scrimFormError").textContent="Selecione exatamente 5 integrantes para a escalação."; $("scrimFormError").classList.remove("hidden");return}
+    if(lineup.length!==5){$("scrimFormError").textContent="Selecione exatamente 5 integrantes para a escalação."; $("scrimFormError").classList.remove("hidden");btn.disabled=false;return}
     const rounds=getRoundData();
-    if(rounds.length!==24||rounds.some(r=>!r.result||!roundTypes.includes(r.type))){$("scrimFormError").textContent="Preencha o tipo de compra e o resultado dos 24 rounds."; $("scrimFormError").classList.remove("hidden");return}
+    if(rounds.length!==24||rounds.some(r=>!r.result||!roundTypes.includes(r.type))){$("scrimFormError").textContent="Preencha o tipo de compra e o resultado dos 24 rounds."; $("scrimFormError").classList.remove("hidden");btn.disabled=false;return}
     const summary=summarizeRounds(rounds);
-    const btn=$("saveScrimBtn");btn.disabled=true;
+    btn.disabled=true;
     try{
       const issues=[...$("scrimIssues").querySelectorAll("input:checked")].map(x=>x.value);
       await addDoc(collection(db,"scrims"),{
@@ -429,7 +430,7 @@
         createdBy:currentUser.uid,createdAt:serverTimestamp()
       });
       localStorage.removeItem(scrimDraftKey());notice("Scrim registrada!");$("scrimForm").classList.add("hidden");await loadScrims();
-    }catch(err){console.error("Erro ao salvar scrim:",err);$("scrimFormError").textContent="Não foi possível salvar. Verifique as regras do Firestore."; $("scrimFormError").classList.remove("hidden")}
+    }catch(err){console.error("Erro ao salvar scrim:",err);const code=err?.code||"erro";const detail=err?.message||"Falha desconhecida";$("scrimFormError").textContent="Falha ao salvar ("+code+"): "+detail;$("scrimFormError").classList.remove("hidden")}
     finally{btn.disabled=false}
   });
   renderScrimFormOptions();
