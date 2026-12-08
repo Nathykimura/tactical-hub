@@ -339,14 +339,18 @@
         const summary=r.rounds?.length? summarizeRounds(r.rounds):{attackWon:Number(r.attackWon||0),attackLost:Number(r.attackLost||0),defenseWon:Number(r.defenseWon||0),defenseLost:Number(r.defenseLost||0)};
         const aw=summary.attackWon,al=summary.attackLost,dw=summary.defenseWon,dl=summary.defenseLost;
         const card=document.createElement("article");card.className="tactic";
-        const title=document.createElement("h4");title.textContent=(r.map||"Mapa")+(r.opponent?" × "+r.opponent:"");
-        const meta=document.createElement("div");meta.className="muted";meta.textContent=(r.playedAt||"Data não informada")+" · "+(r.lineup||[]).map(x=>x.name).join(", ");
-        const score=document.createElement("p");score.textContent="ATAQUE  "+aw+"–"+al+"  |  DEFESA  "+dw+"–"+dl+"  |  TOTAL  "+(aw+dw)+"–"+(al+dl);
-        const issues=document.createElement("p");issues.textContent="Pontos observados: "+((r.issues||[]).join(", ")||"Nenhum problema categorizado");
-        const notes=document.createElement("p");notes.textContent=r.notes||"Sem anotações.";
-        const next=document.createElement("p");next.textContent="Próximo treino: "+(r.nextFocus||"Não definido.");
-        card.append(title,meta,score,issues,notes,next);
-        if(r.rounds?.length)card.append(buildRoundChart(summary));
+        const title=document.createElement("h4");title.textContent=r.recordType==="video"?"VÍDEO DA SCRIM":"SCRIM · "+(r.map||"Mapa")+(r.opponent?" × "+r.opponent:"");
+        const meta=document.createElement("div");meta.className="muted";meta.textContent=(r.playedAt||"Data não informada")+(r.recordType==="video"?" · Link salvo sem análise":" · "+(r.lineup||[]).map(x=>x.name).join(", "));
+        card.append(title,meta);
+        if(r.recordType==="video"){const note=document.createElement("p");note.textContent="Registro simples para compartilhar o VOD com a equipe, sem análise de rounds.";card.append(note)}
+        else{
+          const score=document.createElement("p");score.textContent="ATAQUE  "+aw+"–"+al+"  |  DEFESA  "+dw+"–"+dl+"  |  TOTAL  "+(aw+dw)+"–"+(al+dl);
+          const issues=document.createElement("p");issues.textContent="Pontos observados: "+((r.issues||[]).join(", ")||"Nenhum problema categorizado");
+          const notes=document.createElement("p");notes.textContent=r.notes||"Sem anotações.";
+          const next=document.createElement("p");next.textContent="Próximo treino: "+(r.nextFocus||"Não definido.");
+          card.append(score,issues,notes,next);
+          if(r.rounds?.length)card.append(buildRoundChart(summary));
+        }
         if(r.youtubeUrl){
           try{
             const videoUrl=new URL(r.youtubeUrl);
@@ -356,7 +360,7 @@
           }catch(e){console.warn("Link do YouTube inválido no registro",r.id)}
         }
         if(r.rounds?.length){const importantRounds=r.rounds.filter(rd=>rd.important);if(importantRounds.length){const importantInfo=document.createElement("p");importantInfo.textContent="★ Rounds importantes: "+importantRounds.map(rd=>rd.number).join(", ");importantInfo.style.color="#ffd98a";card.append(importantInfo)}const details=document.createElement("details");const summaryTitle=document.createElement("summary");summaryTitle.textContent="Ver os 24 rounds";details.append(summaryTitle);r.rounds.forEach(rd=>{const line=document.createElement("p");line.textContent=(rd.important?"★ ROUND IMPORTANTE · ":"")+"Round "+rd.number+" · "+rd.side+" · "+rd.type+" · "+(rd.result==="win"?"Vitória":"Derrota")+(rd.comment?" — "+rd.comment:"");if(rd.important)line.style.color="#ffd98a";details.append(line)});card.append(details)}
-        if(isCoach){const del=document.createElement("button");del.className="btn";del.textContent="Excluir registro";del.onclick=async()=>{if(!confirm("Excluir esta análise de scrim?"))return;try{await deleteDoc(doc(db,"scrims",r.id));notice("Análise excluída.");await loadScrims()}catch(e){console.error(e);notice("Não foi possível excluir a análise.")}};card.append(del)}
+        if(isCoach){const del=document.createElement("button");del.className="btn";del.textContent="Excluir registro";del.onclick=async()=>{if(!confirm(r.recordType==="video"?"Excluir este link da scrim?":"Excluir esta análise de scrim?"))return;try{await deleteDoc(doc(db,"scrims",r.id));notice("Análise excluída.");await loadScrims()}catch(e){console.error(e);notice("Não foi possível excluir a análise.")}};card.append(del)}
         $("scrimList").append(card);
       });
     }catch(e){console.error("Erro ao carregar scrims:",e);$("scrimList").innerHTML='<div class="notice">Não foi possível carregar as scrims. Verifique as regras do Firestore.</div>'}
@@ -375,7 +379,7 @@
   maps.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m;$("agendaMap").append(o)});
   const scrimDraftKey=()=> "akari_gc_scrim_draft_"+(currentUser?.uid||"unknown");
   function readScrimDraft(){try{return JSON.parse(localStorage.getItem(scrimDraftKey())||"null")}catch(e){return null}}
-  function updateScrimRecordMode(){const v=$("scrimRecordMode").value==="video";$("scrimAnalysisFields").classList.toggle("hidden",v);$("scrimMap").required=!v;}
+  function updateScrimRecordMode(){const v=$("scrimRecordMode").value==="video";$("scrimAnalysisFields").classList.toggle("hidden",v);$("scrimAnalysisFields").querySelectorAll("input,select,textarea").forEach(el=>el.disabled=v);$("scrimMap").required=!v;}
   $("scrimRecordMode").addEventListener("change",()=>{updateScrimRecordMode();saveScrimDraft()});
   function saveScrimDraft(){if(!currentUser||$("scrimForm").classList.contains("hidden"))return;try{const ids=["scrimRecordMode","scrimDate","scrimMap","scrimOpponent","scrimComp","scrimYoutube","scrimFirstSide","scrimNotes","scrimNext"],values={};ids.forEach(id=>values[id]=$(id)?.value??"");const data={values,issues:[...$("scrimIssues").querySelectorAll("input:checked")].map(x=>x.value),lineup:[...document.querySelectorAll(".lineupMember:checked")].map(x=>x.value),rounds:getRoundData()};localStorage.setItem(scrimDraftKey(),JSON.stringify(data));if($("scrimDraftStatus"))$("scrimDraftStatus").textContent="Rascunho salvo automaticamente neste dispositivo."}catch(e){console.warn("Falha ao salvar rascunho",e)}}
   function restoreScrimDraft(){const data=readScrimDraft();if(!data)return false;Object.entries(data.values||{}).forEach(([id,value])=>{if($(id))$(id).value=value});updateScrimRecordMode();const issues=new Set(data.issues||[]);$("scrimIssues").querySelectorAll("input").forEach(x=>x.checked=issues.has(x.value));const lineup=new Set(data.lineup||[]);document.querySelectorAll(".lineupMember").forEach(x=>x.checked=lineup.has(x.value));document.querySelectorAll("[data-round-side]").forEach((el,i)=>el.textContent=roundSide(i,$("scrimFirstSide").value));(data.rounds||[]).forEach((r,i)=>{const card=$("scrimRounds").children[i];if(!card)return;card.querySelector(".round-type").value=r.type||"";card.querySelector(".round-result").value=r.result||"";card.querySelector(".round-note").value=r.comment||"";card.querySelector(".round-important-check").checked=!!r.important});$("lineupCount").textContent=document.querySelectorAll(".lineupMember:checked").length+" de 5 selecionadas";if($("scrimDraftStatus"))$("scrimDraftStatus").textContent="Rascunho recuperado automaticamente.";return true}
@@ -396,6 +400,19 @@
   $("scrimFormElement").addEventListener("submit",async e=>{
     e.preventDefault();
     if(!isCoach)return notice("Somente a Coach pode cadastrar scrims.");
+    const btn=$("saveScrimBtn");btn.disabled=true;$("scrimFormError").classList.add("hidden");
+    if($("scrimRecordMode").value==="video"){
+      try{
+        const link=$("scrimYoutube").value.trim();
+        if(!link)throw new Error("Cole o link do YouTube da scrim.");
+        const parsed=new URL(link);
+        if(!["youtube.com","www.youtube.com","m.youtube.com","youtu.be","www.youtu.be"].includes(parsed.hostname))throw new Error("Cole um link válido do YouTube.");
+        await addDoc(collection(db,"scrims"),{recordType:"video",playedAt:$("scrimDate").value,youtubeUrl:link,createdBy:currentUser.uid,createdAt:serverTimestamp()});
+        localStorage.removeItem(scrimDraftKey());notice("Link da scrim salvo!");$("scrimForm").classList.add("hidden");await loadScrims();
+      }catch(err){console.error("Erro ao salvar vídeo da scrim:",err);$("scrimFormError").textContent=err?.message||"Não foi possível salvar o link.";$("scrimFormError").classList.remove("hidden")}
+      finally{btn.disabled=false}
+      return;
+    }
     const lineup=[...document.querySelectorAll(".lineupMember:checked")].map(c=>scrimMembers.find(m=>m.uid===c.value)).filter(Boolean);
     if(lineup.length!==5){$("scrimFormError").textContent="Selecione exatamente 5 integrantes para a escalação."; $("scrimFormError").classList.remove("hidden");return}
     const rounds=getRoundData();
