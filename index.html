@@ -32,13 +32,14 @@
     .hub-card{min-height:185px;padding:24px;text-align:left;border:1px solid #343944;border-radius:16px;background:linear-gradient(135deg,#29232a,#191b23);color:var(--white);display:flex;flex-direction:column;align-items:flex-start;gap:9px;transition:.2s}
     .hub-card:hover{transform:translateY(-3px);border-color:var(--red);background:linear-gradient(135deg,#38242b,#1b1d25)}
     .hub-label{font-size:10px;letter-spacing:.18em;color:#ff7b86;font-weight:800}.hub-card strong{font-size:26px}.hub-card small{font-size:13px;color:var(--muted)}.hub-card b{font-size:10px;letter-spacing:.12em;margin-top:auto;padding-top:10px}
-    .players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:20px}
-    .player-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:linear-gradient(160deg,#222530,#171920)}
+    .players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:20px;align-items:stretch}
+    .player-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:linear-gradient(160deg,#222530,#171920)}
     .player-photo{height:210px;background:linear-gradient(135deg,#34303b,#1a1d26);display:grid;place-items:center;overflow:hidden}
     .player-photo img{width:100%;height:100%;object-fit:cover}.player-initial{font-size:56px;font-weight:900;color:#ffffff55}
     .player-info{padding:15px}.player-info h3{margin:0 0 4px;font-size:19px}.player-function{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid #2878a5;border-radius:5px;background:#12334b;color:#75d5ff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
-    .player-actions{padding:0 15px 15px;display:flex;gap:8px;flex-wrap:wrap}
-    .player-details{padding:0 15px 15px;display:grid;gap:7px;font-size:12px;color:var(--muted)}.player-details strong{color:var(--text);font-weight:700}.player-detail{display:flex;gap:6px;align-items:flex-start;overflow-wrap:anywhere}.player-detail-label{color:#ff9aa3;min-width:78px;font-weight:700}
+    .player-actions{padding:0 15px 15px;display:flex;gap:8px;flex-wrap:nowrap;margin-top:auto}
+    .player-actions .btn{flex:1 1 0;min-width:0;padding:9px 7px;font-size:11px;white-space:nowrap}
+    .player-details{padding:0 15px 15px;display:grid;gap:7px;font-size:12px;color:var(--muted);flex:1}.player-details strong{color:var(--text);font-weight:700}.player-detail{display:flex;gap:6px;align-items:flex-start;overflow-wrap:anywhere}.player-detail-label{color:#ff9aa3;min-width:78px;font-weight:700}
     @media(max-width:620px){.hub-grid{grid-template-columns:1fr}.hub-card{min-height:160px}.player-photo{height:190px}}
   </style>
 </head>
@@ -515,7 +516,7 @@
         card.append(details);
         if(isCoach||p.uid===currentUser?.uid){
           const controls=document.createElement("div");controls.className="player-actions";
-          const edit=document.createElement("button");edit.className="btn";edit.textContent="Editar informações";
+          const edit=document.createElement("button");edit.className="btn";edit.textContent="Editar perfil";
           edit.onclick=async()=>{
             const fields=[
               ["fullName","Nome completo",p.fullName||""],
@@ -536,9 +537,9 @@
             catch(e){console.error("Erro ao atualizar ficha:",e);notice("Não foi possível salvar as informações: "+(e?.message||"verifique as permissões"))}
           };
           controls.append(edit);
-          const photoBtn=document.createElement("button");photoBtn.className="btn";photoBtn.textContent=p.uid===currentUser?.uid?"Alterar minha foto":"Enviar foto";
+          const photoBtn=document.createElement("button");photoBtn.className="btn";photoBtn.textContent="Minha foto";
           const file=document.createElement("input");file.type="file";file.accept="image/*";file.hidden=true;photoBtn.onclick=()=>file.click();
-          file.onchange=async()=>{const chosen=file.files?.[0];if(!chosen)return;if(!chosen.type.startsWith("image/")||chosen.size>10*1024*1024){notice("Escolha uma imagem de até 10 MB.");return}photoBtn.disabled=true;photoBtn.textContent="Enviando...";try{const safe=chosen.name.replace(/[^a-zA-Z0-9._-]/g,"_");const owner=p.uid===currentUser?.uid?currentUser.uid:COACH_UID;const path="players/"+owner+"/"+p.uid+"/"+Date.now()+"_"+safe;const {error}=await supabase.storage.from("tactical-files").upload(path,chosen,{contentType:chosen.type,upsert:false});if(error)throw error;await updateDoc(doc(db,"users",p.uid),{photoPath:path});if(p.photoPath&&isCoach){try{await removeStoredFiles([p.photoPath])}catch(removeError){console.warn("Foto nova salva, mas não foi possível apagar a anterior:",removeError)}}notice("Foto atualizada!");await loadPlayers(false)}catch(e){console.error("Erro ao atualizar foto:",e);const detail=e?.message||e?.error_description||e?.code||"erro desconhecido";notice("Falha ao atualizar foto: "+String(detail).slice(0,150))}finally{photoBtn.disabled=false;photoBtn.textContent=p.uid===currentUser?.uid?"Alterar minha foto":"Enviar foto"}};
+          file.onchange=async()=>{const chosen=file.files?.[0];if(!chosen)return;if(!chosen.type.startsWith("image/")||chosen.size>10*1024*1024){notice("Escolha uma imagem de até 10 MB.");return}photoBtn.disabled=true;photoBtn.textContent="Enviando...";try{const safe=chosen.name.replace(/[^a-zA-Z0-9._-]/g,"_");const owner=p.uid===currentUser?.uid?currentUser.uid:COACH_UID;const path="players/"+owner+"/"+p.uid+"/"+Date.now()+"_"+safe;const {error}=await supabase.storage.from("tactical-files").upload(path,chosen,{contentType:chosen.type,upsert:false});if(error)throw error;await updateDoc(doc(db,"users",p.uid),{photoPath:path});if(p.photoPath&&isCoach){try{await removeStoredFiles([p.photoPath])}catch(removeError){console.warn("Foto nova salva, mas não foi possível apagar a anterior:",removeError)}}notice("Foto atualizada!");await loadPlayers(false)}catch(e){console.error("Erro ao atualizar foto:",e);const detail=e?.message||e?.error_description||e?.code||"erro desconhecido";notice("Falha ao atualizar foto: "+String(detail).slice(0,150))}finally{photoBtn.disabled=false;photoBtn.textContent="Minha foto"}};
           controls.append(photoBtn,file);card.append(controls);
         }
         grid.append(card);
