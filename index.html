@@ -513,7 +513,7 @@
         addDetail("Cidade/UF",[p.city,p.state].filter(Boolean).join(" / "));
         addDetail("Twitter",p.twitter);
         card.append(details);
-        if(isCoach||(currentRole==="player"&&p.uid===currentUser?.uid)){
+        if(isCoach||p.uid===currentUser?.uid){
           const controls=document.createElement("div");controls.className="player-actions";
           const edit=document.createElement("button");edit.className="btn";edit.textContent="Editar informações";
           edit.onclick=async()=>{
