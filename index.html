@@ -502,7 +502,7 @@
         if(p.photoPath){try{const url=await signedFileUrl(p.photoPath);const img=document.createElement("img");img.src=url;img.alt="Foto de "+nickname;photo.append(img)}catch(e){photo.innerHTML='<span class="player-initial">'+nickname.trim().charAt(0).toUpperCase()+'</span>'}}
         else photo.innerHTML='<span class="player-initial">'+nickname.trim().charAt(0).toUpperCase()+'</span>';
         const info=document.createElement("div");info.className="player-info";
-        const h=document.createElement("h3");h.textContent=nickname;
+        const h=document.createElement("h3");const trackerLink=document.createElement("a");trackerLink.textContent=nickname;trackerLink.href="https://tracker.gg/valorant/profile/riot/"+encodeURIComponent(nickname.trim())+"/overview";trackerLink.target="_blank";trackerLink.rel="noopener noreferrer";trackerLink.title="Abrir perfil no Tracker.gg";trackerLink.style.color="inherit";trackerLink.style.textDecoration="none";trackerLink.style.cursor="pointer";trackerLink.addEventListener("mouseenter",()=>trackerLink.style.color="var(--cyan, #75d5ff)");trackerLink.addEventListener("mouseleave",()=>trackerLink.style.color="inherit");h.append(trackerLink);
         const fn=document.createElement("div");fn.className="player-function";fn.textContent=p.function||(p.role==="igl"?"IGL":"Jogadora");
         info.append(h,fn);card.append(photo,info);
         const details=document.createElement("div");details.className="player-details";
