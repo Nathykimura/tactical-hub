@@ -522,8 +522,8 @@
             const updates={};
             for(const [key,label,current] of fields){const value=prompt(label+":",String(current));if(value===null)return;updates[key]=value.trim()}
             if(updates.state)updates.state=updates.state.toUpperCase();
-            if(updates.twitter&&!/^(@?[A-Za-z0-9_]{1,15}|https?:\\/\\/(www\\.)?(x\\.com|twitter\\.com)\\/[A-Za-z0-9_]{1,15}\\/?(\\?.*)?)$/i.test(updates.twitter)){notice("Informe um @ do Twitter ou um link válido do X/Twitter.");return}
-            if(updates.age&&(!/^\\d{1,2}$/.test(updates.age)||Number(updates.age)>99||Number(updates.age)<1)){notice("Confira a idade informada.");return}
+            if(updates.twitter&&!/^(@?[A-Za-z0-9_]{1,15}|https?:\/\/(www\.)?(x\.com|twitter\.com)\/[A-Za-z0-9_]{1,15}\/?(\?.*)?)$/i.test(updates.twitter)){notice("Informe um @ do Twitter ou um link válido do X/Twitter.");return}
+            if(updates.age&&(!/^\d{1,2}$/.test(updates.age)||Number(updates.age)>99||Number(updates.age)<1)){notice("Confira a idade informada.");return}
             try{await updateDoc(doc(db,"users",p.uid),updates);notice("Informações atualizadas!");await loadPlayers(false)}
             catch(e){console.error("Erro ao atualizar ficha:",e);notice("Não foi possível salvar as informações: "+(e?.message||"verifique as permissões"))}
           };
