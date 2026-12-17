@@ -59,6 +59,7 @@
         <button class="side-link" data-section="scrimsPage"><span>▦</span> Agenda de scrims</button>
         <button class="side-link" data-section="mapsHome"><span>◈</span> Mapas & táticas</button>
         <button class="side-link" data-section="playersPage"><span>♙</span> Jogadoras</button>
+        <button class="side-link" data-section="tacticalReplayPage"><span>◎</span> Tactical Replay</button>
         <button class="side-link" data-section="championshipsPage"><span>♛</span> Campeonatos</button>
         <div class="sidebar-bottom">AKARI GC <span>TEAM PLAYBOOK</span></div>
       </aside>
@@ -148,7 +149,30 @@
       </div>
       <div id="scrimList"><div class="panel muted">Carregando histórico...</div></div>
     </section>
-    <section id="vodNotesPage" class="hidden"><div class="crumb"><button id="vodNotesBack">Voltar ao mapa</button><span>/</span><span id="vodNotesCrumb">VOD</span></div><div class="hero"><div class="eyebrow">REVISÃO DE VOD</div><h2 id="vodNotesTitle">APONTAMENTOS</h2><p id="vodNotesSubtitle">Momentos importantes para revisar em equipe.</p></div><div class="panel" style="margin-bottom:16px"><div class="actions" style="justify-content:space-between"><strong>Vídeo da scrim</strong><a id="vodNotesVideo" class="btn primary" target="_blank" rel="noopener noreferrer">Assistir no YouTube ↗</a></div></div><div id="vodNoteEditor" class="panel hidden"><h3 style="margin-top:0">Adicionar apontamento</h3><form id="vodNoteForm"><div class="form-grid"><div class="field"><label for="vodNoteRound">Round *</label><input id="vodNoteRound" type="number" min="1" max="24" required placeholder="1 a 24"></div><div class="field"><label for="vodNoteTime">Minuto do vídeo (opcional)</label><input id="vodNoteTime" maxlength="12" placeholder="Ex.: 12:34"></div><div class="field full"><label for="vodNoteText">O que devemos observar? *</label><textarea id="vodNoteText" required maxlength="1200" placeholder="Descreva o momento, a decisão ou o ponto tático que merece revisão..."></textarea></div></div><div id="vodNoteError" class="notice hidden"></div><div class="actions" style="justify-content:end;margin-top:12px"><button class="btn primary" type="submit">Salvar apontamento</button></div></form></div><div class="section-head"><div><h3>Rounds importantes</h3><div class="muted">Os apontamentos ficam disponíveis para toda a equipe.</div></div></div><div id="vodNotesList"><div class="panel muted">Carregando apontamentos...</div></div></section>
+    <section id="vodNotesPage" class="hidden"><div class="crumb"><button id="vodNotesBack">Voltar ao mapa</button><span>/</span><span id="vodNotesCrumb">VOD</span></div><div class="hero"><div class="eyebrow">REVISÃO DE VOD</div><h2 id="vodNotesTitle">APONTAMENTOS</h2><p id="vodNotesSubtitle">Momentos importantes para revisar em equipe.</p></div><div class="panel" style="margin-bottom:16px"><div class="actions" style="justify-content:space-between"><strong>Vídeo da scrim</strong><a id="vodNotesVideo" class="btn primary" target="_blank" rel="noopener noreferrer">Assistir no YouTube ↗</a></div></div>
+      <div class="panel"><div class="actions" style="justify-content:space-between;align-items:center"><div><strong>Tactical Replay</strong><div class="muted" style="font-size:12px">Replay por round e correções da análise automática.</div></div><button id="openTacticalReplayBtn" class="btn primary" type="button">Abrir Tactical Replay</button></div></div><div id="vodNoteEditor" class="panel hidden"><h3 style="margin-top:0">Adicionar apontamento</h3><form id="vodNoteForm"><div class="form-grid"><div class="field"><label for="vodNoteRound">Round *</label><input id="vodNoteRound" type="number" min="1" max="24" required placeholder="1 a 24"></div><div class="field"><label for="vodNoteTime">Minuto do vídeo (opcional)</label><input id="vodNoteTime" maxlength="12" placeholder="Ex.: 12:34"></div><div class="field full"><label for="vodNoteText">O que devemos observar? *</label><textarea id="vodNoteText" required maxlength="1200" placeholder="Descreva o momento, a decisão ou o ponto tático que merece revisão..."></textarea></div></div><div id="vodNoteError" class="notice hidden"></div><div class="actions" style="justify-content:end;margin-top:12px"><button class="btn primary" type="submit">Salvar apontamento</button></div></form></div><div class="section-head"><div><h3>Rounds importantes</h3><div class="muted">Os apontamentos ficam disponíveis para toda a equipe.</div></div></div><div id="vodNotesList"><div class="panel muted">Carregando apontamentos...</div></div></section>
+    <section id="tacticalReplayPage" class="hidden">
+      <div class="crumb"><button id="tacticalReplayBack">Voltar ao VOD</button><span>/</span><span>Tactical Replay</span></div>
+      <div class="hero"><div class="eyebrow">AKARI GC · ANÁLISE DE PARTIDA</div><h2>TACTICAL REPLAY</h2><p>Revisão round por round. A análise automática será a fonte principal; os campos abaixo servem para corrigir resultados quando necessário.</p></div>
+      <div class="panel">
+        <div class="actions" style="justify-content:space-between"><div><strong id="tacticalReplayMatchTitle">VOD selecionado</strong><div id="tacticalReplayStatus" class="muted" style="font-size:12px;margin-top:4px">Preparando análise...</div></div><a id="tacticalReplayWatch" class="btn" target="_blank" rel="noopener noreferrer">Abrir VOD ↗</a></div>
+        <div style="margin-top:14px;position:relative;padding-top:56.25%;background:#090d14;border-radius:10px;overflow:hidden"><iframe id="tacticalReplayFrame" title="VOD da partida" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>
+      </div>
+      <div class="panel">
+        <div class="section-head" style="margin-top:0"><div><h3>Rounds</h3><div class="muted" style="font-size:12px">Selecione um dos 24 rounds para revisar os dados detectados.</div></div><select id="tacticalReplayRound" style="max-width:130px"></select></div>
+        <div class="round-summary" id="tacticalReplayRoundSummary"></div>
+        <div class="form-grid" style="margin-top:14px">
+          <div class="field"><label for="trSide">Lado da Akari</label><select id="trSide"><option value="">Aguardando análise</option><option value="attack">Ataque</option><option value="defense">Defesa</option></select></div>
+          <div class="field"><label for="trEconomy">Economia</label><select id="trEconomy"><option value="">Aguardando análise</option><option value="pistol">Pistol</option><option value="eco">Eco</option><option value="anti-eco">Anti-eco</option><option value="half-buy">Half-buy</option><option value="full-buy">Full-buy</option></select></div>
+          <div class="field"><label for="trResult">Resultado do round</label><select id="trResult"><option value="">Aguardando análise</option><option value="win">Vitória</option><option value="loss">Derrota</option></select></div>
+          <div class="field"><label for="trSpike">Spike</label><select id="trSpike"><option value="">Não identificada</option><option value="dropped-visible">Drop visível para a Akari</option><option value="planted">Plantada</option><option value="defused">Desarmada</option><option value="exploded">Explodiu</option></select></div>
+          <div class="field full"><label for="trEvents">Eventos detectados (editável)</label><textarea id="trEvents" placeholder="A IA preencherá os eventos identificados neste round."></textarea></div>
+        </div>
+        <div class="section-head"><div><h3>Posições das jogadoras</h3><div class="muted" style="font-size:12px">Somente as cinco jogadoras da Akari. O X representa a posição de morte.</div></div></div>
+        <div id="tacticalReplayPlayers" class="round-grid"></div>
+        <div class="actions" style="justify-content:space-between;margin-top:14px"><span id="tacticalReplaySaveStatus" class="muted" style="font-size:12px">Correções opcionais.</span><button id="saveTacticalReplayRound" class="btn primary">Salvar correções deste round</button></div>
+      </div>
+    </section>
     <section id="championshipsPage" class="hidden">
       <div class="crumb"><button id="championshipsHome">Início</button><span>/</span><span>Campeonatos</span></div>
       <div class="hero"><div class="eyebrow">PARTIDAS OFICIAIS & AMISTOSOS</div><h2>PREPARADAS<br>PARA COMPETIR.</h2><p>Um espaço separado para registrar cada amistoso e partida de campeonato, com análise própria.</p></div>
@@ -197,8 +221,52 @@
   const canManageTactics = () => isCoach || isIgl || isAnalyst;
   const $ = id => document.getElementById(id);
   function notice(message){$("globalNotice").textContent=message;$("globalNotice").classList.remove("hidden");setTimeout(()=>$("globalNotice").classList.add("hidden"),4500)}
-  const appSections=["loginPage","home","mapsHome","playersPage","mapPage","categoryPage","adminPage","scrimsPage","vodNotesPage","championshipsPage"];
+  const appSections=["loginPage","home","mapsHome","playersPage","mapPage","categoryPage","adminPage","scrimsPage","vodNotesPage","tacticalReplayPage","championshipsPage"];
   function show(section,push=true){if(!appSections.includes(section))section=currentUser?"home":"loginPage";appSections.forEach(id=>$(id)?.classList.toggle("hidden",id!==section));$("workspaceLayout")?.classList.toggle("hidden",!currentUser||section==="loginPage");document.querySelectorAll(".side-link[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===section||(b.dataset.section==="mapsHome"&&["mapPage","categoryPage"].includes(section))));if(push&&currentUser&&section!=="loginPage"&&history.state?.section!==section)history.pushState({section},"","#"+section)}
+
+  let tacticalReplayRoundData={}, tacticalReplayMembers=[];
+  function youtubeEmbedUrl(url){
+    try{const u=new URL(url);let id="";if(u.hostname.includes("youtu.be"))id=u.pathname.slice(1);else if(u.pathname==="/live"||u.pathname.startsWith("/live/"))id=u.pathname.split("/")[2]||u.pathname.split("/")[1];else if(u.pathname.startsWith("/embed/"))id=u.pathname.split("/")[2];else id=u.searchParams.get("v")||"";return id?"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id):""}catch(e){return ""}
+  }
+  async function openTacticalReplay(){
+    if(!activeVod?.id)return notice("Abra um VOD salvo para iniciar o Tactical Replay.");
+    $("tacticalReplayMatchTitle").textContent=(activeVod.map||"Mapa não informado")+" · "+(activeVod.opponent||"Scrim");
+    $("tacticalReplayWatch").href=activeVod.youtubeUrl||"#";
+    $("tacticalReplayFrame").src=youtubeEmbedUrl(activeVod.youtubeUrl||"");
+    $("tacticalReplayStatus").textContent="VOD vinculado. Motor de visão computacional ainda precisa ser conectado para preencher posições e eventos automaticamente.";
+    const selector=$("tacticalReplayRound");selector.innerHTML="";
+    for(let n=1;n<=24;n++){const o=document.createElement("option");o.value=String(n);o.textContent="Round "+n;selector.append(o)}
+    try{const snap=await getDocs(query(collection(db,"users"),where("active","==",true)));tacticalReplayMembers=snap.docs.map(d=>({uid:d.id,...d.data()})).slice(0,5)}catch(e){tacticalReplayMembers=[]}
+    await loadTacticalReplayRound(1);show("tacticalReplayPage");
+  }
+  async function loadTacticalReplayRound(number){
+    const n=Number(number);$("tacticalReplayRound").value=String(n);
+    const summary=$("tacticalReplayRoundSummary");summary.innerHTML='<div><span class="muted">Round</span><strong>'+n+'/24</strong></div><div><span class="muted">Rastreamento</span><strong>—</strong></div><div><span class="muted">Mortes</span><strong>—</strong></div>';
+    let data=tacticalReplayRoundData[n]||{};
+    try{const snap=await getDoc(doc(db,"scrims",activeVodId,"tacticalReplayRounds",String(n)));if(snap.exists())data={...data,...snap.data()};tacticalReplayRoundData[n]=data}catch(e){console.warn("Não foi possível carregar correções do round:",e)}
+    $("trSide").value=data.side||"";$("trEconomy").value=data.economy||"";$("trResult").value=data.result||"";$("trSpike").value=data.spike||"";$("trEvents").value=data.events||"";
+    const wrap=$("tacticalReplayPlayers");wrap.innerHTML="";
+    for(let i=0;i<5;i++){const member=tacticalReplayMembers[i]||{uid:"player-"+(i+1),nickname:"Jogadora "+(i+1)};const p=(data.players||[]).find(x=>x.uid===member.uid)||{};const card=document.createElement("div");card.className="round-card";const title=document.createElement("strong");title.textContent=member.nickname||member.name||("Jogadora "+(i+1));card.append(title);
+      const grid=document.createElement("div");grid.className="form-grid";grid.style.marginTop="8px";
+      const makeField=(label,key,val,type="number")=>{const box=document.createElement("div");box.className="field";const l=document.createElement("label");l.textContent=label;const input=document.createElement("input");input.type=type;input.dataset.playerUid=member.uid;input.dataset.positionKey=key;input.value=val??"";if(type==="number"){input.min="0";input.max="100";input.placeholder="0–100"}box.append(l,input);return box};
+      grid.append(makeField("Posição X (%)","x",p.x),makeField("Posição Y (%)","y",p.y));card.append(grid);
+      const dead=document.createElement("label");dead.style.cssText="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:12px";const check=document.createElement("input");check.type="checkbox";check.style.width="auto";check.dataset.playerUid=member.uid;check.dataset.positionKey="dead";check.checked=!!p.dead;dead.append(check,document.createTextNode("Morreu neste round (mostrar X)"));card.append(dead);wrap.append(card)
+    }
+    $("tacticalReplaySaveStatus").textContent=data.updatedAt?"Correções salvas anteriormente.":"Nenhuma correção salva neste round.";
+  }
+  $("tacticalReplayRound").addEventListener("change",e=>loadTacticalReplayRound(e.target.value));
+  $("openTacticalReplayBtn").addEventListener("click",openTacticalReplay);
+  $("tacticalReplayBack").addEventListener("click",()=>show("vodNotesPage"));
+  $("saveTacticalReplayRound").addEventListener("click",async()=>{
+    if(!activeVodId)return notice("Nenhum VOD selecionado.");
+    if(!isCoach&&!isIgl&&!isAnalyst)return notice("Seu perfil não pode corrigir a análise.");
+    const n=Number($("tacticalReplayRound").value),players=[];
+    for(const member of tacticalReplayMembers){const inputs=[...$("tacticalReplayPlayers").querySelectorAll("[data-player-uid='"+member.uid+"']")];const get=k=>inputs.find(x=>x.dataset.positionKey===k);const x=get("x")?.value??"",y=get("y")?.value??"";if((x!==""&&(Number(x)<0||Number(x)>100))||(y!==""&&(Number(y)<0||Number(y)>100)))return notice("As posições X e Y devem ficar entre 0 e 100.");players.push({uid:member.uid,name:member.nickname||member.name||"Jogadora",x:x===""?null:Number(x),y:y===""?null:Number(y),dead:!!get("dead")?.checked})}
+    const payload={round:n,side:$("trSide").value,economy:$("trEconomy").value,result:$("trResult").value,spike:$("trSpike").value,events:$("trEvents").value.trim(),players,correctedBy:currentUser.uid,updatedAt:serverTimestamp()};
+    const button=$("saveTacticalReplayRound");button.disabled=true;
+    try{await setDoc(doc(db,"scrims",activeVodId,"tacticalReplayRounds",String(n)),payload,{merge:true});tacticalReplayRoundData[n]=payload;$("tacticalReplaySaveStatus").textContent="Correções salvas.";notice("Correções do round "+n+" salvas!")}catch(e){console.error("Erro ao salvar Tactical Replay:",e);notice("Não foi possível salvar. Confira as regras do Firestore para scrims/{id}/tacticalReplayRounds.")}finally{button.disabled=false}
+  });
+
   window.addEventListener("popstate",e=>{const requested=e.state?.section;const target=currentUser?(appSections.includes(requested)&&requested!=="loginPage"?requested:"home"):"loginPage";show(target,false);if(target==="playersPage")loadPlayers(false);if(target==="scrimsPage")loadScrims(false);if(target==="vodNotesPage"&&activeVod)loadVodNotes();if(target==="adminPage"&&isCoach)refreshMembers()});
   function backTo(fallback){show(currentUser?fallback:"loginPage")}
   let mapArtwork={};
