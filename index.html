@@ -59,6 +59,7 @@
         <button class="side-link" data-section="scrimsPage"><span>▦</span> Agenda de scrims</button>
         <button class="side-link" data-section="mapsHome"><span>◈</span> Mapas & táticas</button>
         <button class="side-link" data-section="playersPage"><span>♙</span> Jogadoras</button>
+        <button class="side-link" data-section="matchCenterPage"><span>◉</span> Match Center</button>
         <button class="side-link" data-section="championshipsPage"><span>♛</span> Campeonatos</button>
         <div class="sidebar-bottom">AKARI GC <span>TEAM PLAYBOOK</span></div>
       </aside>
@@ -154,6 +155,33 @@
       <div class="hero"><div class="eyebrow">PARTIDAS OFICIAIS & AMISTOSOS</div><h2>PREPARADAS<br>PARA COMPETIR.</h2><p>Um espaço separado para registrar cada amistoso e partida de campeonato, com análise própria.</p></div>
       <div class="panel"><div class="eyebrow">MÓDULO DE PARTIDAS</div><h3>Organização de campeonatos</h3><p class="muted">A área está criada. O próximo passo será cadastrar cada partida (Partida 01, Partida 02...) e sua análise individual, sem misturar os dados com as scrims.</p></div>
     </section>
+    <section id="matchCenterPage" class="hidden">
+      <div class="crumb"><button id="matchCenterHome">Início</button><span>/</span><span>Match Center</span></div>
+      <div class="hero"><div class="eyebrow">CENTRAL DE DESEMPENHO</div><h2>MATCH<br>CENTER.</h2><p>Registre partidas e consolide estatísticas da equipe. Nesta primeira etapa, os dados são inseridos manualmente ou a partir de fontes autorizadas.</p></div>
+      <div class="section-head"><div><h3>Partidas registradas</h3><div class="muted">Scrims e campeonatos em um histórico separado.</div></div><button id="newMatchBtn" class="btn primary hidden">+ Registrar partida</button></div>
+      <div id="matchForm" class="panel hidden">
+        <h3 style="margin-top:0">Nova partida</h3>
+        <form id="matchFormElement">
+          <div class="form-grid">
+            <div class="field"><label for="matchDate">Data *</label><input id="matchDate" type="date" required></div>
+            <div class="field"><label for="matchMap">Mapa *</label><select id="matchMap" required><option value="">Selecione</option></select></div>
+            <div class="field"><label for="matchOpponent">Adversário *</label><input id="matchOpponent" required maxlength="100"></div>
+            <div class="field"><label for="matchCompetition">Competição / tipo</label><input id="matchCompetition" maxlength="100" placeholder="Scrim, campeonato..."></div>
+            <div class="field"><label for="matchResult">Resultado *</label><select id="matchResult" required><option value="">Selecione</option><option value="win">Vitória</option><option value="loss">Derrota</option></select></div>
+            <div class="field"><label for="matchScore">Placar final *</label><input id="matchScore" required maxlength="12" placeholder="Ex.: 13 x 9"></div>
+            <div class="field"><label for="matchAttack">Rounds vencidos no ataque</label><input id="matchAttack" type="number" min="0" max="24" value="0"></div>
+            <div class="field"><label for="matchDefense">Rounds vencidos na defesa</label><input id="matchDefense" type="number" min="0" max="24" value="0"></div>
+            <div class="field full"><label for="matchYoutube">Link do VOD (YouTube)</label><input id="matchYoutube" type="url" placeholder="https://youtube.com/..."></div>
+            <div class="field full"><label for="matchNotes">Observações da equipe</label><textarea id="matchNotes" maxlength="2000" placeholder="Pontos coletivos, ajustes e próximos focos..."></textarea></div>
+          </div>
+          <div class="section-head"><div><h3>Estatísticas individuais</h3><div class="muted">Preencha somente os dados disponíveis e autorizados.</div></div></div>
+          <div id="matchPlayerStats" class="round-grid"><div class="muted">Carregando jogadoras...</div></div>
+          <div id="matchFormError" class="notice hidden"></div>
+          <div class="actions" style="justify-content:end;margin-top:14px"><button type="button" id="cancelMatch" class="btn">Cancelar</button><button id="saveMatch" class="btn primary" type="submit">Salvar partida</button></div>
+        </form>
+      </div>
+      <div id="matchList"><div class="panel muted">Carregando partidas...</div></div>
+    </section>
     <section id="adminPage" class="hidden"><div class="crumb"><button id="adminHome">Mapas</button><span>/</span><span>Administração</span></div><div class="hero"><div class="eyebrow">ÁREA RESTRITA</div><h2>GERENCIAMENTO<br>DA EQUIPE</h2><p>Cadastre o UID de cada integrante depois de criar a conta dela no Firebase Authentication.</p></div>
       <form id="memberForm" class="panel"><h3 style="margin-top:0">Adicionar integrante</h3><div class="form-grid"><div class="field"><label for="memberName">Nome</label><input id="memberName" required placeholder="Nome da jogadora"></div><div class="field"><label for="memberUid">UID do Firebase Authentication</label><input id="memberUid" required placeholder="UID da conta"></div><div class="field"><label for="memberRole">Cargo</label><select id="memberRole"><option value="player">Jogadora</option><option value="igl">IGL</option><option value="analyst">Analista</option></select></div></div><div class="actions" style="justify-content:end;margin-top:12px"><button class="btn primary">Adicionar acesso</button></div></form>
       <div class="panel"><h3 style="margin-top:0">Integrantes cadastradas</h3><div id="memberList" class="muted">Carregando...</div></div>
@@ -197,9 +225,9 @@
   const canManageTactics = () => isCoach || isIgl || isAnalyst;
   const $ = id => document.getElementById(id);
   function notice(message){$("globalNotice").textContent=message;$("globalNotice").classList.remove("hidden");setTimeout(()=>$("globalNotice").classList.add("hidden"),4500)}
-  const appSections=["loginPage","home","mapsHome","playersPage","mapPage","categoryPage","adminPage","scrimsPage","vodNotesPage","championshipsPage"];
+  const appSections=["loginPage","home","mapsHome","playersPage","mapPage","categoryPage","adminPage","scrimsPage","vodNotesPage","championshipsPage","matchCenterPage"];
   function show(section,push=true){if(!appSections.includes(section))section=currentUser?"home":"loginPage";appSections.forEach(id=>$(id)?.classList.toggle("hidden",id!==section));$("workspaceLayout")?.classList.toggle("hidden",!currentUser||section==="loginPage");document.querySelectorAll(".side-link[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===section||(b.dataset.section==="mapsHome"&&["mapPage","categoryPage"].includes(section))));if(push&&currentUser&&section!=="loginPage"&&history.state?.section!==section)history.pushState({section},"","#"+section)}
-  window.addEventListener("popstate",e=>{const requested=e.state?.section;const target=currentUser?(appSections.includes(requested)&&requested!=="loginPage"?requested:"home"):"loginPage";show(target,false);if(target==="playersPage")loadPlayers(false);if(target==="scrimsPage")loadScrims(false);if(target==="vodNotesPage"&&activeVod)loadVodNotes();if(target==="adminPage"&&isCoach)refreshMembers()});
+  window.addEventListener("popstate",e=>{const requested=e.state?.section;const target=currentUser?(appSections.includes(requested)&&requested!=="loginPage"?requested:"home"):"loginPage";show(target,false);if(target==="playersPage")loadPlayers(false);if(target==="scrimsPage")loadScrims(false);if(target==="matchCenterPage")loadMatchCenter(false);if(target==="vodNotesPage"&&activeVod)loadVodNotes();if(target==="adminPage"&&isCoach)refreshMembers()});
   function backTo(fallback){show(currentUser?fallback:"loginPage")}
   let mapArtwork={};
   async function loadMapArtwork(){try{const response=await fetch("https://valorant-api.com/v1/maps");if(!response.ok)throw new Error("Map assets unavailable");const payload=await response.json();for(const m of maps){const item=payload.data?.find(x=>x.displayName?.toLowerCase()===m.toLowerCase());if(item)mapArtwork[m]=item.splash||item.listViewIcon||item.displayIcon||""}}catch(e){console.warn("Map artwork unavailable:",e)}renderMaps()}
@@ -376,7 +404,7 @@
     $("scrimList").innerHTML='<div class="panel muted">Carregando histórico...</div>';
     try{
       const snap=await getDocs(collection(db,"scrims"));
-      const allRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderAgenda(allRows.filter(r=>r.recordType==="schedule"));const rows=allRows.filter(r=>r.recordType!=="schedule"&&r.recordType!=="video").sort((a,b)=>(b.playedAt||"").localeCompare(a.playedAt||""));
+      const allRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderAgenda(allRows.filter(r=>r.recordType==="schedule"));const rows=allRows.filter(r=>r.recordType!=="schedule"&&r.recordType!=="video"&&r.recordType!=="match").sort((a,b)=>(b.playedAt||"").localeCompare(a.playedAt||""));
       if(!rows.length){$("scrimList").innerHTML='<div class="panel muted">Nenhuma scrim registrada ainda. Quando a primeira análise for cadastrada, ela aparecerá aqui.</div>';return}
       $("scrimList").innerHTML="";
       rows.forEach(r=>{
@@ -482,6 +510,85 @@
     finally{btn.disabled=false}
   });
   $("vodNoteForm").addEventListener("submit",async e=>{e.preventDefault();if(!isCoach&&!isAnalyst)return notice("Você não tem permissão para adicionar apontamentos.");if(!activeVodId)return;const btn=$("vodNoteForm").querySelector("button[type=submit]");btn.disabled=true;$("vodNoteError").classList.add("hidden");try{const member=isCoach?null:await getDoc(doc(db,"users",currentUser.uid));await addDoc(collection(db,"scrims",activeVodId,"roundNotes"),{round:Number($("vodNoteRound").value),time:$("vodNoteTime").value.trim(),note:$("vodNoteText").value.trim(),authorUid:currentUser.uid,authorName:isCoach?"NathyKimura":(member?.data()?.name||"Analista"),createdAt:serverTimestamp()});$("vodNoteForm").reset();notice("Apontamento salvo!");await loadVodNotes()}catch(err){console.error("Erro ao salvar apontamento:",err);$("vodNoteError").textContent="Não foi possível salvar. Confira as regras do Firestore.";$("vodNoteError").classList.remove("hidden")}finally{btn.disabled=false}});
+
+  // Match Center: primeira etapa com cadastro manual de partidas e estatísticas autorizadas.
+  let matchMembers=[];
+  async function loadMatchMembers(){
+    const snap=await getDocs(query(collection(db,"users"),where("active","==",true)));
+    matchMembers=snap.docs.map(d=>({uid:d.id,...d.data()}));
+    const wrap=$("matchPlayerStats");wrap.innerHTML="";
+    matchMembers.forEach((m,i)=>{
+      const card=document.createElement("div");card.className="round-card";card.dataset.uid=m.uid;
+      const head=document.createElement("div");head.className="round-head";
+      const name=document.createElement("strong");name.textContent=m.nickname||m.name||"Jogadora";
+      const agent=document.createElement("input");agent.placeholder="Agente";agent.maxLength=30;agent.className="match-agent";
+      head.append(name);card.append(head,agent);
+      const fields=[["kills","K"],["deaths","D"],["assists","A"],["acs","ACS"],["damage","Dano"],["plants","Plants"],["defuses","Defuses"],["abilityUses","Habilidades"]];
+      const grid=document.createElement("div");grid.className="form-grid";
+      fields.forEach(([key,label])=>{const field=document.createElement("div");field.className="field";const l=document.createElement("label");l.textContent=label;const input=document.createElement("input");input.type="number";input.min="0";input.max="9999";input.dataset.stat=key;input.placeholder="—";field.append(l,input);grid.append(field)});
+      card.append(grid);wrap.append(card);
+    });
+  }
+  function readMatchPlayerStats(){
+    return [...$("matchPlayerStats").querySelectorAll(".round-card[data-uid]")].map(card=>{
+      const member=matchMembers.find(m=>m.uid===card.dataset.uid);
+      const stats={uid:card.dataset.uid,name:member?.nickname||member?.name||"Jogadora",agent:card.querySelector(".match-agent")?.value.trim()||""};
+      card.querySelectorAll("[data-stat]").forEach(input=>{if(input.value!=="")stats[input.dataset.stat]=Number(input.value)});
+      return stats;
+    }).filter(p=>Object.keys(p).some(k=>!["uid","name","agent"].includes(k))||p.agent);
+  }
+  async function loadMatchCenter(navigate=true){
+    if(navigate)show("matchCenterPage");
+    $("newMatchBtn").classList.toggle("hidden",!(isCoach||isAnalyst));
+    $("matchForm").classList.add("hidden");
+    $("matchList").innerHTML='<div class="panel muted">Carregando partidas...</div>';
+    try{
+      const snap=await getDocs(collection(db,"scrims"));
+      const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.recordType==="match").sort((a,b)=>(b.playedAt||"").localeCompare(a.playedAt||""));
+      if(!rows.length){$("matchList").innerHTML='<div class="panel muted">Nenhuma partida registrada ainda.</div>';return}
+      $("matchList").innerHTML="";
+      rows.forEach(r=>{
+        const card=document.createElement("article");card.className="tactic";
+        const title=document.createElement("h4");title.textContent=(r.map||"Mapa")+" · "+(r.opponent||"Adversário");
+        const meta=document.createElement("div");meta.className="muted";meta.textContent=(r.playedAt||"Data não informada")+" · "+(r.competition||"Partida")+" · "+(r.result==="win"?"Vitória":"Derrota")+" · "+(r.score||"");
+        const side=document.createElement("p");side.textContent="Rounds vencidos: ataque "+Number(r.attackWon||0)+" · defesa "+Number(r.defenseWon||0);
+        const notes=document.createElement("p");notes.textContent=r.notes||"Sem observações.";
+        card.append(title,meta,side,notes);
+        if(r.youtubeUrl){const a=document.createElement("a");a.href=r.youtubeUrl;a.target="_blank";a.rel="noopener noreferrer";a.className="btn";a.textContent="▶ Assistir VOD";card.append(a)}
+        if(r.playerStats?.length){const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Ver estatísticas individuais";details.append(summary);r.playerStats.forEach(p=>{const line=document.createElement("p");line.textContent=p.name+(p.agent?" · "+p.agent:"")+" · K/D/A "+[p.kills??"—",p.deaths??"—",p.assists??"—"].join("/")+" · ACS "+(p.acs??"—")+" · Dano "+(p.damage??"—")+" · Plants "+(p.plants??"—")+" · Defuses "+(p.defuses??"—")+" · Habilidades "+(p.abilityUses??"—");details.append(line)});card.append(details)}
+        if(isCoach){const del=document.createElement("button");del.className="btn";del.textContent="Excluir partida";del.onclick=async()=>{if(!confirm("Excluir este registro?"))return;try{await deleteDoc(doc(db,"scrims",r.id));notice("Partida excluída.");loadMatchCenter(false)}catch(e){notice("Não foi possível excluir a partida.")}};card.append(del)}
+        $("matchList").append(card);
+      });
+    }catch(e){console.error(e);$("matchList").innerHTML='<div class="panel muted">Não foi possível carregar as partidas. Verifique as permissões de leitura da coleção scrims.</div>'}
+  }
+  $("newMatchBtn").onclick=async()=>{
+    $("matchFormElement").reset();$("matchDate").value=new Date().toISOString().slice(0,10);
+    $("matchMap").innerHTML='<option value="">Selecione</option>';maps.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m;$("matchMap").append(o)});
+    $("matchFormError").classList.add("hidden");$("matchForm").classList.remove("hidden");
+    try{await loadMatchMembers()}catch(e){console.error(e);$("matchPlayerStats").textContent="Não foi possível carregar o elenco."}
+    $("matchForm").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  $("cancelMatch").onclick=()=>$("matchForm").classList.add("hidden");
+  $("matchFormElement").onsubmit=async e=>{
+    e.preventDefault();if(!isCoach&&!isAnalyst)return notice("Sem permissão para registrar partidas.");
+    const btn=$("saveMatch");btn.disabled=true;$("matchFormError").classList.add("hidden");
+    try{
+      const youtube=$("matchYoutube").value.trim();
+      if(youtube){const u=new URL(youtube);if(!["youtube.com","www.youtube.com","m.youtube.com","youtu.be","www.youtu.be"].includes(u.hostname))throw new Error("Informe um link válido do YouTube.")}
+      const attack=Number($("matchAttack").value||0),defense=Number($("matchDefense").value||0);
+      if(attack>24||defense>24||attack+defense>24)throw new Error("Confira os rounds vencidos no ataque e na defesa.");
+      await addDoc(collection(db,"scrims"),{
+        recordType:"match",playedAt:$("matchDate").value,map:$("matchMap").value,opponent:$("matchOpponent").value.trim(),
+        competition:$("matchCompetition").value.trim(),result:$("matchResult").value,score:$("matchScore").value.trim(),
+        attackWon:attack,defenseWon:defense,youtubeUrl:youtube,notes:$("matchNotes").value.trim(),
+        playerStats:readMatchPlayerStats(),createdBy:currentUser.uid,createdAt:serverTimestamp()
+      });
+      notice("Partida registrada no Match Center.");$("matchForm").classList.add("hidden");await loadMatchCenter(false);
+    }catch(err){console.error("Erro ao salvar partida:",err);$("matchFormError").textContent=err?.message||"Não foi possível salvar a partida.";$("matchFormError").classList.remove("hidden")}
+    finally{btn.disabled=false}
+  };
+  $("matchCenterHome").onclick=()=>backTo("home");
+  document.querySelector('.side-link[data-section="matchCenterPage"]').addEventListener("click",()=>loadMatchCenter());
   renderScrimFormOptions();
 
   $("vodNotesBack").onclick=()=>{if(activeVod?.map)openMap(activeVod.map);else backTo("mapsHome")};
